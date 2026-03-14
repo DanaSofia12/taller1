@@ -1,4 +1,5 @@
 package com.televentas.modelos;
+import com.televentas.enums.TipoQueja;
 import com.televentas.interfaces.INotificadorGerencia;
 import com.televentas.interfaces.IProcesadorPago;
 import java.util.UUID;
@@ -24,11 +25,25 @@ public class Cliente {
         return new OrdenCompra(UUID.randomUUID().toString(), metodoPago);
     }
 
-    public Queja presentarQueja(String motivo, INotificadorGerencia notificador) {
-        Queja nuevaQueja = new Queja(UUID.randomUUID().toString(), this, motivo);
+    public Queja presentarQueja(String codigoProducto, String nombreProducto, 
+                                 TipoQueja tipoQueja, String descripcion, 
+                                 String evidencia, String ordenCompraId,
+                                 INotificadorGerencia notificador) {
+        Queja nuevaQueja = new Queja(
+            UUID.randomUUID().toString(),
+            this,
+            codigoProducto,
+            nombreProducto,
+            tipoQueja,
+            descripcion,
+            evidencia,
+            ordenCompraId
+        );
         nuevaQueja.remitirAGerencia(notificador);
         return nuevaQueja;
     }
     
     public String getNombre() { return nombre; }
+    public String getCorreo() { return correo; }
+    public String getIdCliente() { return idCliente; }
 }

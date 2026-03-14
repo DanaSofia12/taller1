@@ -1,6 +1,7 @@
 package com.televentas.presentacion;
 
 import com.televentas.enums.EstadoOrden;
+import com.televentas.enums.TipoQueja;
 import com.televentas.infraestructura.PagoTarjetaCredito;
 import com.televentas.interfaces.INotificadorGerencia;
 import com.televentas.interfaces.ISistemaInventario;
@@ -173,8 +174,82 @@ public class AplicacionInteractiva {
     }
 
     private void registrarQueja() {
-        System.out.print("Ingresa el motivo de tu queja: ");
-        String motivo = scanner.nextLine();
-        clienteActual.presentarQueja(motivo, notificadorReal);
+        System.out.println("\n========================================");
+        System.out.println("     FORMULARIO DE QUEJA / RECLAMO");
+        System.out.println("========================================");
+        
+        System.out.println("\n--- SELECCIONA EL TIPO DE QUEJA ---");
+        System.out.println("Los motivos disponibles son:");
+        for (int i = 0; i < TipoQueja.values().length; i++) {
+            TipoQueja tipo = TipoQueja.values()[i];
+            System.out.println((i + 1) + ". " + tipo.name() + " - " + tipo.getDescripcion());
+        }
+        System.out.print("\nSelecciona el número del motivo: ");
+        int opcionTipo = Integer.parseInt(scanner.nextLine());
+        
+        if (opcionTipo < 1 || opcionTipo > TipoQueja.values().length) {
+            System.out.println("Opción inválida. Proceso cancelado.");
+            return;
+        }
+        TipoQueja tipoSeleccionado = TipoQueja.values()[opcionTipo - 1];
+        
+        System.out.println("\n--- DATOS DEL PRODUCTO ---");
+        System.out.print("Ingresa el CÓDIGO del producto: ");
+        String codigoProducto = scanner.nextLine();
+        
+        Producto producto = inventarioReal.obtenerDetallesProducto(codigoProducto);
+        
+        if (producto == null) {
+            System.out.println("\nERROR: El producto con código '" + codigoProducto + "' no existe en el catálogo.");
+            System.out.println("Por favor verifica el código e intenta nuevamente.");
+            return;
+        }
+        
+        String nombreProducto = producto.getDetalles();
+        
+        System.out.print("Ingresa el ID de la orden de compra (opcional, Enter si no aplica): ");
+        String ordenId = scanner.nextLine();
+        if (ordenId.trim().isEmpty()) {
+            ordenId = null;
+        }
+        
+        System.out.println("\n--- DESCRIPCIÓN DEL PROBLEMA ---");
+        System.out.print("Describe detalladamente el problema: ");
+        String descripcion = scanner.nextLine();
+        
+        System.out.print("Proporciona evidencia o detalles adicionales (opcional): ");
+        String evidencia = scanner.nextLine();
+        
+        System.out.println("\n--- RESUMEN DE LA QUEJA ---");
+        System.out.println("Tipo de Queja: " + tipoSeleccionado.getDescripcion());
+        System.out.println("Código Producto: " + codigoProducto);
+        System.out.println("Producto: " + nombreProducto);
+        System.out.println("Orden: " + (ordenId != null ? ordenId : "No especificada"));
+        System.out.println("Descripción: " + descripcion);
+        
+        System.out.print("\n¿Confirmas el envío de esta queja? (S/N): ");
+        String confirmar = scanner.nextLine();
+        
+        if (confirmar.equalsIgnoreCase("S")) {
+            Queja quejaRegistrada = clienteActual.presentarQueja(
+                codigoProducto,
+                nombreProducto,
+                tipoSeleccionado,
+                descripcion,
+                evidencia,
+                ordenId,
+                notificadorReal
+            );
+            
+            System.out.println("\n========================================");
+            System.out.println("     QUEJA REGISTRADA CON ÉXITO");
+            System.out.println("========================================");
+            System.out.println("Tu número de seguimiento es: " + quejaRegistrada.getIdQueja());
+            System.out.println("Estado actual: " + quejaRegistrada.getEstado());
+            System.out.println("Te contactaremos pronto para resolver tu inconveniente.");
+            System.out.println("========================================");
+        } else {
+            System.out.println("\nQueja cancelada. No se ha registrado ningún dato.");
+        }
     }
 }
